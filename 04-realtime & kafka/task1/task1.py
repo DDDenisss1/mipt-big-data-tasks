@@ -6,22 +6,17 @@ from pyspark.streaming import StreamingContext
 import hyperloglog
 import os
 from hdfs import Config
-import subprocess
 import sys
 
 client = Config().get_client()
-nn_address = subprocess.check_output(
-    'hdfs getconf -confKey dfs.namenode.http-address',
-    shell=True
-).strip().decode("utf-8")
 
-sc = SparkContext(master='yarn-client')
+sc = SparkContext(appName='UserSegmentation')
 
-DATA_PATH = "/data/course4/uid_ua_100k_splitted_by_5k"
+DATA_PATH = os.environ.get("HDFS_INPUT", "/data/course4/uid_ua_100k_splitted_by_5k")
 
 batches = [
-    sc.textFile(os.path.join(*[nn_address, DATA_PATH, path]))
-    for path in client.list(DATA_PATH)[:30]
+    sc.textFile(os.path.join(DATA_PATH, path))
+    for path in sorted(client.list(DATA_PATH))[:30]
 ]
 
 BATCH_TIMEOUT = 2
@@ -86,7 +81,8 @@ dstream.foreachRDD(process_rdd)
 
 ssc.start()
 
-ssc.awaitTerminationOrTimeout(60)
+ssc.awaitTerminationOrTimeout(max(1, len(batches)) * BATCH_TIMEOUT)
+ssc.stop(stopSparkContext=True, stopGraceFully=True)
 
 results = [(seg, len(hll_state[seg])) for seg in SEGMENTS]
 results.sort(key=lambda x: (-x[1], x[0]))
@@ -95,5 +91,3 @@ for seg, cnt in results:
     print("{} {}".format(seg, cnt))
 
 sys.stdout.flush()
-
-ssc.stop(stopSparkContext=True, stopGraceFully=True)

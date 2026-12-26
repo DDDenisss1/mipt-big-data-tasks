@@ -2,7 +2,7 @@ SET hive.cli.print.header=false;
 SET mapred.input.dir.recursive=true;
 SET hive.mapred.supports.subdirectories=true;
 
-USE bessmertnyjde;
+USE ${hiveconf:demo_db};
 
 SELECT 
     userInn,
@@ -20,9 +20,11 @@ FROM (
             )) >= 13 
                  THEN totalSum END) AS evening_avg
     FROM kkt_transactions_parquet
+    WHERE subtype = 'receipt' AND userInn IS NOT NULL AND totalSum IS NOT NULL
     GROUP BY userInn
 ) t
 WHERE morning_avg > evening_avg
   AND morning_avg IS NOT NULL
   AND evening_avg IS NOT NULL
-ORDER BY morning_profit;
+ORDER BY morning_profit, userInn ASC
+LIMIT 50;

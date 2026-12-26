@@ -1,7 +1,7 @@
 ## 🛠 Стек технологий
 
 - **Apache Hive** (Cloudera CDH 5.11.2) на кластере МФТИ
-- **Apache Hadoop HDFS** (хранение данных в `/data/hive/fns2`)
+- **Apache Hadoop HDFS** (хранение данных в `<HIVE_INPUT>`)
 - **JsonSerDe** (`org.openx.data.jsonserde.JsonSerDe`) — десериализатор JSON-строк в колонки Hive
 - **YARN** (управление ресурсами кластера)
 - **Bash** (скрипт запуска `run.sh`)
@@ -14,7 +14,7 @@
 
 **Подключение JsonSerDe:**
 sql
-ADD JAR /opt/cloudera/parcels/CDH/lib/hive/lib/json-serde-1.3.8-jar-with-dependencies.jar;
+ADD JAR <HIVE_JSON_SERDE_JAR>;
 
 
 - Библиотека `json-serde-1.3.8` позволяет Hive читать JSON-файлы построчно и мапить поля JSON-объекта на колонки таблицы
@@ -28,17 +28,17 @@ SET mapred.input.dir.recursive=true;
 SET hive.mapred.supports.subdirectories=true;
 ```
 
-- recursive=true + subdirectories=true — позволяют Hive читать данные из вложенных поддиректорий в /data/hive/fns2 (данные разбиты по папкам)
+- recursive=true + subdirectories=true — позволяют Hive читать данные из вложенных поддиректорий в <HIVE_INPUT> (данные разбиты по папкам)
 - print.header=false — отключает вывод заголовков колонок (важно для корректной работы автотестов)
 
   
 - Создание таблицы
-- База данных создаётся автоматически на кластере (имя = логин в gitlab)
+- База создаётся SQL-скриптом; имя передаётся из HIVE_DB
 - DROP IF EXISTS обеспечивает идемпотентность скрипта
 - JsonSerDe — парсит каждую строку файла как JSON-объект
 - ignore.malformed.json = true — критически важная опция: в датасете есть некорректные строки, без неё запрос упадёт с ошибкой парсинга
 - STORED AS TEXTFILE — исходные данные хранятся как обычный текст (по одной JSON-строке на строку файла)
-- LOCATION '/data/hive/fns2' — указывает Hive, где лежат данные на HDFS
+- LOCATION '<HIVE_INPUT>' — указывает Hive, где лежат данные на HDFS
 
 
 ### 🔹 Шаг 2: Выборка первых 50 строк (01_task1-select-50.sql)
@@ -54,7 +54,7 @@ SET hive.mapred.supports.subdirectories=true;
 
 | Решение | Обоснование |
 |-----------------------|----------------------------------------------------------------------------------------------------|
-| EXTERNAL TABLE        | Данные уже лежат на HDFS в /data/hive/fns2, копировать их не нужно                                 |
+| EXTERNAL TABLE        | Данные уже лежат на HDFS в <HIVE_INPUT>, копировать их не нужно                                 |
 | STRUCT для content    | Позволяет обращаться к вложенным полям через content.userInn без дополнительного парсинга          |
 | JsonSerDe             | Стандартный способ работы с JSON в Hive; встроенный GET_JSON_OBJECT работал бы медленнее на больших объёмах|
 | ignore.malformed.json | Обязательно — иначе первая же битая строка прервёт выполнение запроса                              |
@@ -63,4 +63,3 @@ SET hive.mapred.supports.subdirectories=true;
 ### 🔹Запуск
 
 Через единый скрипт run.sh, который последовательно выполняет оба SQL-файла
-

@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
-
-python task2.py uid_ua_100k_topic_ak
+set -euo pipefail
+cd "$(dirname "$0")"
+exec python3 task2.py "$@"

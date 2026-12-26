@@ -1,3 +1,6 @@
 #!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ../hive-env.sh
 
-hive -f 00_task3-select-profit.sql
+run_hive 00_task3-select-profit.sql

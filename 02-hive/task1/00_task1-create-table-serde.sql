@@ -1,10 +1,11 @@
-ADD JAR /opt/cloudera/parcels/CDH/lib/hive/lib/json-serde-1.3.8-jar-with-dependencies.jar;
+ADD JAR ${hiveconf:serde_jar};
 
 SET hive.cli.print.header=false;
 SET mapred.input.dir.recursive=true;
 SET hive.mapred.supports.subdirectories=true;
 
-USE bessmertnyjde;
+CREATE DATABASE IF NOT EXISTS ${hiveconf:demo_db};
+USE ${hiveconf:demo_db};
 
 DROP TABLE IF EXISTS kkt_transactions;
 
@@ -56,4 +57,4 @@ WITH SERDEPROPERTIES (
     'ignore.malformed.json' = 'true'
 )
 STORED AS TEXTFILE
-LOCATION '/data/hive/fns2';
+LOCATION '${hiveconf:input_path}';

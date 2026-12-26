@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
-
-spark2-submit task1_rdd.py
+set -euo pipefail
+cd "$(dirname "$0")"
+exec "${SPARK_SUBMIT:-spark-submit}" task1_rdd.py "$@"

@@ -1,38 +1,29 @@
 SET hive.cli.print.header=false;
-SET mapred.input.dir.recursive=true;
-SET hive.mapred.supports.subdirectories=true;
+USE ${hiveconf:demo_db};
 
-USE bessmertnyjde;
-
+-- Keep milliseconds; equal-time events have no reliable order in this schema.
+-- For ties, process opening and closing before receipts, with closing taking precedence.
+WITH events AS (
+    SELECT userinn, kktregid, subtype,
+           CAST(regexp_extract(datetime, '(\\d{13})', 1) AS BIGINT) AS ts
+    FROM kkt_transactions_parquet
+    WHERE subtype IN ('receipt', 'openShift', 'closeShift')
+      AND userinn IS NOT NULL AND kktregid IS NOT NULL
+), valid_events AS (
+    SELECT * FROM events WHERE ts IS NOT NULL
+), states AS (
+    SELECT userinn, kktregid, subtype,
+           MAX(CASE WHEN subtype = 'openShift' THEN ts END)
+               OVER (PARTITION BY userinn, kktregid ORDER BY ts
+                     RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS last_open,
+           MAX(CASE WHEN subtype = 'closeShift' THEN ts END)
+               OVER (PARTITION BY userinn, kktregid ORDER BY ts
+                     RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS last_close
+    FROM valid_events
+)
 SELECT DISTINCT userinn
-FROM (
-    SELECT 
-        userinn,
-        kktregid,
-        subtype,
-        open_count,
-        close_count
-    FROM (
-        SELECT 
-            userinn,
-            kktregid,
-            subtype,
-            ts,
-            SUM(CASE WHEN subtype = 'openShift' THEN 1 ELSE 0 END) 
-                OVER (PARTITION BY kktregid ORDER BY ts ROWS UNBOUNDED PRECEDING) AS open_count,
-            SUM(CASE WHEN subtype = 'closeShift' THEN 1 ELSE 0 END) 
-                OVER (PARTITION BY kktregid ORDER BY ts ROWS UNBOUNDED PRECEDING) AS close_count
-        FROM (
-            SELECT 
-                userinn,
-                kktregid,
-                subtype,
-                CAST(regexp_extract(datetime, '(\\d{13})', 1) AS BIGINT) DIV 1000 AS ts
-            FROM kkt_transactions_parquet
-            WHERE subtype IN ('receipt', 'openShift', 'closeShift')
-        ) t
-    ) t2
-    WHERE subtype = 'receipt'
-) violations
-WHERE open_count = 0 OR close_count >= open_count
+FROM states
+WHERE subtype = 'receipt'
+  AND (last_open IS NULL OR last_close >= last_open)
+ORDER BY userinn ASC
 LIMIT 50;

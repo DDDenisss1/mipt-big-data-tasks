@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source ../hive-env.sh
 
-hive -f 00_task1-create-table-serde.sql 1>&2 2>&1
+run_hive 00_task1-create-table-serde.sql
 
-hive -f 01_task1-select-50.sql 2>/dev/null
+run_hive 01_task1-select-50.sql

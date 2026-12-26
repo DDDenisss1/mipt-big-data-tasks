@@ -1,8 +1,8 @@
-ADD JAR /opt/cloudera/parcels/CDH/lib/hive/lib/json-serde-1.3.8-jar-with-dependencies.jar;
+ADD JAR ${hiveconf:serde_jar};
 
-USE bessmertnyjde;
+USE ${hiveconf:demo_db};
 
-SELECT 
+SELECT
     content.kktRegId,
     content.userInn,
     subtype,

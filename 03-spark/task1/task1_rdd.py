@@ -1,87 +1,57 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
-from pyspark import SparkContext, SparkConf
-# import time  # Для подсчета CPU time
-
-conf = SparkConf().setAppName("task1_rdd").setMaster("yarn")
-sc = SparkContext(conf=conf)
+import argparse
+from pyspark import SparkConf, SparkContext
 
 def parse_edge(line):
-    user, follower = line.split("\t")
-    return int(follower), int(user)
+    try:
+        user, follower = line.split("\t")
+        return [(int(follower), int(user))]
+    except ValueError:
+        return []
 
-n = 100
+def shortest_path(sc, input_path, start, target, partitions=8):
+    if start == target:
+        return [start]
 
-edges = sc.textFile("/data/twitter/twitter_sample.txt") \
-    .map(parse_edge) \
-    .partitionBy(n) \
-    .persist()
-
-start = 12
-target = 34
-
-if start == target:
-    print(start)
-    sc.stop()
-    exit(0)
-
-# cpu_start = time.process_time()
-
-frontier = sc.parallelize([(start, [start])]).partitionBy(n).persist()
-
-visited = sc.parallelize([(start, 1)]).partitionBy(n).persist()
-
-result = None
-
-while True:
-
-    candidates = frontier.join(edges, n) \
-        .map(lambda x: (x[1][1], x[1][0] + [x[1][1]])).partitionBy(n)
-
-    new_frontier = candidates.leftOuterJoin(visited, n) \
-        .filter(lambda x: x[1][1] is None) \
-        .map(lambda x: (x[0], x[1][0])) \
-        .persist()
-
-    found_vertex = new_frontier.filter(
-        lambda x: x[0] == target
-    ).take(1)
-
-    if found_vertex:
-        result = found_vertex[0][1]
-
+    edges = sc.textFile(input_path).flatMap(parse_edge).distinct().partitionBy(partitions).persist()
+    frontier = sc.parallelize([(start, [start])]).partitionBy(partitions).persist()
+    visited = sc.parallelize([(start, 1)]).partitionBy(partitions).persist()
+    try:
+        while True:
+            candidates = frontier.join(edges, partitions).map(
+                lambda x: (x[1][1], x[1][0] + [x[1][1]])
+            ).reduceByKey(min, partitions)
+            new_frontier = candidates.subtractByKey(visited, partitions).persist()
+            found = new_frontier.filter(lambda x: x[0] == target).take(1)
+            if found:
+                new_frontier.unpersist()
+                return found[0][1]
+            if new_frontier.isEmpty():
+                new_frontier.unpersist()
+                return None
+            new_visited = visited.union(new_frontier.map(lambda x: (x[0], 1))).partitionBy(partitions).persist()
+            new_visited.count()
+            visited.unpersist()
+            frontier.unpersist()
+            visited, frontier = new_visited, new_frontier
+    finally:
+        edges.unpersist()
         frontier.unpersist()
-        new_frontier.unpersist()
+        visited.unpersist()
 
-        break
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="/data/twitter/twitter_sample.txt")
+    parser.add_argument("--start", type=int, default=12)
+    parser.add_argument("--target", type=int, default=34)
+    parser.add_argument("--partitions", type=int, default=8)
+    args = parser.parse_args()
+    sc = SparkContext(conf=SparkConf().setAppName("BFS-RDD"))
+    try:
+        path = shortest_path(sc, args.input, args.start, args.target, args.partitions)
+        print(",".join(map(str, path)) if path else "Path not found")
+    finally:
+        sc.stop()
 
-    if new_frontier.isEmpty():
-
-        frontier.unpersist()
-        new_frontier.unpersist()
-
-        break
-
-    old_visited = visited
-
-    visited = visited.union(
-        new_frontier.map(lambda x: (x[0], 1))
-    ).partitionBy(n).persist()
-
-    old_visited.unpersist()
-    frontier.unpersist()
-
-    frontier = new_frontier
-
-# cpu_end = time.process_time()
-# cpu_time = cpu_end - cpu_start
-
-if result:
-    print(",".join(map(str, result)))
-else:
-    print("Path not found")
-
-# print("CPU time:", cpu_time)
-
-sc.stop()
+if __name__ == "__main__":
+    main()

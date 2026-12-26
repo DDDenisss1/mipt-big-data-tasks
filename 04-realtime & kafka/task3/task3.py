@@ -7,16 +7,16 @@ import os
 import time
 
 # Kafka settings
-KAFKA_BROKER = "mipt-node08.atp-fivt.org:9092"
-TOPIC = "bessmertnyjde-topic"
+KAFKA_BROKER = os.environ.get("KAFKA_BROKERS", "localhost:9092")
+TOPIC = os.environ.get("KAFKA_TOPIC", "user-events")
 
 producer = KafkaProducer(
-    bootstrap_servers=KAFKA_BROKER,
+    bootstrap_servers=KAFKA_BROKER.split(","),
     value_serializer=lambda x: x.encode("utf-8")
 )
 
 # HDFS settings
-DATA_PATH = "/data/course4/uid_ua_100k_splitted_by_5k"
+DATA_PATH = os.environ.get("HDFS_INPUT", "/data/course4/uid_ua_100k_splitted_by_5k")
 
 client = Config().get_client()
 
@@ -40,7 +40,8 @@ for filename in files:
             if not line:
                 continue
 
-            producer.send(TOPIC, line)
+            # Propagate delivery errors rather than printing false success.
+            producer.send(TOPIC, line).get(timeout=30)
 
     producer.flush()
 

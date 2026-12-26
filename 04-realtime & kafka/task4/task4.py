@@ -5,15 +5,17 @@ from pyspark import SparkContext
 from pyspark.streaming import StreamingContext
 from pyspark.streaming.kafka import KafkaUtils
 import hyperloglog
+import os
 
-sc = SparkContext(appName="KafkaStreamingTask5")
+sc = SparkContext(appName="KafkaStreamingTask4")
 ssc = StreamingContext(sc, 10)
 
-KAFKA_BROKER = "mipt-node08.atp-fivt.org:9092"
-TOPIC = "bessmertnyjde-topic"
+KAFKA_BROKER = os.environ.get("KAFKA_BROKERS", "localhost:9092")
+TOPIC = os.environ.get("KAFKA_TOPIC", "user-events")
 
 kafka_params = {
-    "metadata.broker.list": KAFKA_BROKER
+    "metadata.broker.list": KAFKA_BROKER,
+    "auto.offset.reset": "smallest"
 }
 
 stream = KafkaUtils.createDirectStream(
@@ -54,6 +56,8 @@ def process_rdd(rdd):
         local = {seg: hyperloglog.HyperLogLog(0.01) for seg in SEGMENTS}
 
         for _, value in partition:
+            if value is None:
+                continue
             parts = value.split("\t")
 
             if len(parts) != 2:
@@ -77,6 +81,7 @@ stream.foreachRDD(process_rdd)
 
 ssc.start()
 ssc.awaitTerminationOrTimeout(120)
+ssc.stop(stopSparkContext=True, stopGraceFully=True)
 
 results = [(seg, len(hll_state[seg])) for seg in SEGMENTS]
 results.sort(key=lambda x: (-x[1], x[0]))
