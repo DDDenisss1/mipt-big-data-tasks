@@ -37,3 +37,13 @@ states 7264
 british 6829
 ...
 ```
+
+## 🚀 Запуск публичной версии
+
+Из каталога задачи, используя синтетический пример:
+
+```bash
+cat wiki_data_part.txt | python3 mapper1.py | LC_ALL=C sort | python3 reducer1.py | python3 mapper2.py | LC_ALL=C sort | python3 reducer2.py
+```
+
+Для запуска через Hadoop Streaming см. [инструкции раздела](../README.md). [Подробное описание архитектуры](DESCRIPTION%20TASK.md).

@@ -4,14 +4,14 @@
 > ФПМИ МФТИ, 2026 | ДПО «Разработчик Big Data»
 
 [![Platform](https://img.shields.io/badge/Platform-Linux-blue)](https://www.kernel.org/)
-[![Hadoop](https://img.shields.io/badge/Hadoop-2.6.0-green)](https://hadoop.apache.org/)
-[![Hive](https://img.shields.io/badge/Hive-1.1.0-blue)](https://hive.apache.org/)
-[![Spark](https://img.shields.io/badge/Spark-PySpark-orange)](https://spark.apache.org/)
-[![Kafka](https://img.shields.io/badge/Kafka-3.0.0-blue)](https://kafka.apache.org/)
-[![HBase](https://img.shields.io/badge/HBase-1.2.0-green)](https://hbase.apache.org/)
+[![Hadoop](https://img.shields.io/badge/Hadoop-Streaming-green)](https://hadoop.apache.org/)
+[![Hive](https://img.shields.io/badge/Hive-SQL-blue)](https://hive.apache.org/)
+[![PySpark](https://img.shields.io/badge/PySpark-3.5.3-orange)](https://spark.apache.org/)
+[![Kafka](https://img.shields.io/badge/Kafka-Streaming-blue)](https://kafka.apache.org/)
+[![HBase](https://img.shields.io/badge/HBase-NoSQL-green)](https://hbase.apache.org/)
 
 
-Версии Hadoop, Hive, Kafka и HBase на бейджах отражают исторический учебный стек. Для локальных проверок используются также Hive 2.3.9 и PySpark 3.5.3; legacy Spark Streaming запускается отдельно.
+Бейджи отражают технологии проекта; версия PySpark 3.5.3 зафиксирована в `03-spark/requirements-local.txt`. Hive 2.3.9 использовался для локальных проверок, а legacy Spark Streaming требует отдельного окружения. Версии исходного учебного кластера указаны в описаниях задач.
 
 ---
 
@@ -51,7 +51,7 @@
 - Старые Spark Streaming задачи используют исторический Spark 2.3 / Scala 2.11 connector; зависимости разделены с современным локальным PySpark.
 - Исторические замеры выполнения сохранены как результаты учебного эксперимента, а не обещание производительности на другой инфраструктуре.
 
-В публичной версии примеры данных заменены на синтетические. Полные датасеты курса и логи кластера не распространяются. Ветки с решениями сохраняют историю; изменения текущих файлов не очищают старые коммиты.
+В публичной версии примеры данных заменены на синтетические. Полные датасеты курса и логи кластера не распространяются.
 
 Подробные команды и ожидаемые результаты: [проверки проекта](tests/README.md).
 
@@ -66,7 +66,7 @@
 
 💬 Обсуждать подходы и архитектуры
 
-⭐ Знакомиться с репозиторием и обсуждать учебные подходы
+⭐ Добавлять репозиторий в избранное
 
 
 ## ❌ Что нельзя делать

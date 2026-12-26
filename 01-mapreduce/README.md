@@ -5,13 +5,13 @@
 
 ## 🚀 Локальный запуск
 
-Из каталога задачи (для task2 замените имя входного файла):
+Из каталога `task1` (для `task2` используйте `minecraft-server-logs_part.txt`):
 
 ```bash
 cat wiki_data_part.txt | python3 mapper1.py | LC_ALL=C sort | python3 reducer1.py | python3 mapper2.py | LC_ALL=C sort | python3 reducer2.py
 ```
 
-Для Hadoop укажите путь к Streaming JAR; выходные каталоги должны быть новыми:
+Оба локальных `sort` имитируют Shuffle & Sort. Для Hadoop укажите путь к Streaming JAR; оба выходных каталога (`OUT` и `OUT.tmp`) должны быть новыми:
 
 ```bash
 export HADOOP_STREAMING_JAR=/path/to/hadoop-streaming.jar
@@ -47,7 +47,7 @@ bash run.sh /path/in/hdfs /path/to/new/output
 
 ### 🔹 Bash-скрипты для автоматизации
 - Написал `run.sh` для последовательного запуска двух джобов с отдельными выходными каталогами
-- Освоил перенаправление потоков (`1>&2 2>&1`) для логирования
+- Освоил перенаправление потоков (`>&2`) для логирования
 - Понял, почему важно не удалять существующие каталоги HDFS при запуске новой джобы
 
 ### 🔹 Обработка неструктурированных данных

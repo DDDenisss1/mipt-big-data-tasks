@@ -1,4 +1,4 @@
-# 🔥 Hive Task: Analysis of KKT Transaction Data
+# 🔥 Hive Task 1: JSON SerDe и выборка транзакций
 
 *Учебная задача курса "Хранение и обработка больших объемов данных", ФПМИ МФТИ, 2026*
 
@@ -11,7 +11,7 @@
 **Датасет:** Данные о транзакциях на контрольно-кассовых терминалах (ККТ)  
 **Путь на кластере:** `/data/hive/fns2`  
 **Формат:** JSON-объекты, каждая строка — отдельная транзакция  
-**Протокол:** [http://kktspb.ru/PravoKKT/FNC/2017/www_protokol_informacionnogo_obmena_ofd-fns_ver_3.pdf](http://kktspb.ru/PravoKKT/FNC/2017/www_protokol_informacionnogo_obmena_ofd-fns_ver_3.pdf)
+**Протокол из условия курса (архивная ссылка, доступность не подтверждена):** [Спецификация обмена ОФД — ФНС, версия 3](http://kktspb.ru/PravoKKT/FNC/2017/www_protokol_informacionnogo_obmena_ofd-fns_ver_3.pdf)
 
 Поля JSON-объекта:
 - `kktRegId` — номер ККТ
@@ -71,7 +71,7 @@ ROW FORMAT SERDE 'org.openx.data.jsonserde.JsonSerDe'
 
 ## 💡 Реализация
 
-Чтение JSON Lines через внешнюю таблицу и выборка 50 записей. Используются поля subtype, content.kktRegId, content.userInn, content.totalSum, content.dateTime. Время в миллисекундах преобразуется в читаемую дату.
+Чтение JSON Lines через внешнюю таблицу и выборка до 50 записей. Используются поля subtype, content.kktRegId, content.userInn, content.totalSum, content.dateTime. 13-значная Unix-метка в миллисекундах преобразуется в дату по часовому поясу Hive; ISO-строки без неё не обрабатываются этим выражением.
 
 ## 🚀 Запуск публичной версии
 

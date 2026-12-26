@@ -1,4 +1,4 @@
-# 🔥 Hive Task: Analysis of KKT Transaction Data
+# 🔥 Hive Task 5: Проверка последовательности событий кассовой смены
 
 *Учебная задача курса "Хранение и обработка больших объемов данных", ФПМИ МФТИ, 2026*
 
@@ -11,7 +11,7 @@
 **Датасет:** Данные о транзакциях на контрольно-кассовых терминалах (ККТ)  
 **Путь на кластере:** `/data/hive/fns2`  
 **Формат:** JSON-объекты, каждая строка — отдельная транзакция  
-**Протокол:** [http://kktspb.ru/PravoKKT/FNC/2017/www_protokol_informacionnogo_obmena_ofd-fns_ver_3.pdf](http://kktspb.ru/PravoKKT/FNC/2017/www_protokol_informacionnogo_obmena_ofd-fns_ver_3.pdf)
+**Протокол из условия курса (архивная ссылка, доступность не подтверждена):** [Спецификация обмена ОФД — ФНС, версия 3](http://kktspb.ru/PravoKKT/FNC/2017/www_protokol_informacionnogo_obmena_ofd-fns_ver_3.pdf)
 
 Поля JSON-объекта:
 - `kktRegId` — номер ККТ
