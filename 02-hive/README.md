@@ -10,7 +10,7 @@
 
 ## Воспроизведение
 
-Требуются Hive/Hadoop и совместимый OpenX JSON SerDe JAR. Из этого каталога загрузите синтетический JSON Lines `data_hive_fns2` в отдельный HDFS-каталог:
+Требуются Hive/Hadoop и совместимый OpenX JSON SerDe JAR. Для Hive 2.3.9 подходит сборка `io.starburst.openx.data:json-serde:1.3.9-e.10` с классификатором `jar-with-dependencies`; старые JAR для Hive 1.x несовместимы. Из этого каталога загрузите синтетический JSON Lines `data_hive_fns2` в отдельный HDFS-каталог:
 
 ```bash
 export HIVE_DB=big_data_demo

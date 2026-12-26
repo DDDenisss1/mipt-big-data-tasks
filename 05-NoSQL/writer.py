@@ -7,16 +7,19 @@ import happybase
 import os
 
 HBASE_HOST = os.environ.get('HBASE_HOST', 'localhost')
+HBASE_PORT = int(os.environ.get('HBASE_PORT', '9090'))
 HBASE_TABLE = os.environ.get('HBASE_TABLE', 'pubg_kills_by_second')
 
 INPUT_PATH = os.environ.get('PUBG_INPUT', '/data/hobod/pubg')
 
 BATCH_SIZE = 5000
+# Compression codecs such as SNAPPY require native support on the HBase server.
+HBASE_COMPRESSION = os.environ.get('HBASE_COMPRESSION', 'NONE').upper()
 
 def write_partition(rows):
     import happybase
 
-    connection = happybase.Connection(HBASE_HOST, timeout=30000)
+    connection = happybase.Connection(HBASE_HOST, port=HBASE_PORT, timeout=30000)
     table = connection.table(HBASE_TABLE)
     try:
         # Each cell stores an absolute aggregate, so retries do not increment it.
@@ -67,14 +70,14 @@ def main():
 
     aggregated = aggregated.repartition(32)
 
-    connection = happybase.Connection(HBASE_HOST, timeout=30000)
+    connection = happybase.Connection(HBASE_HOST, port=HBASE_PORT, timeout=30000)
 
     if HBASE_TABLE.encode('utf-8') not in connection.tables():
         connection.create_table(
             HBASE_TABLE,
             {
                 'weapons': {
-                    'compression': 'SNAPPY',
+                    'compression': HBASE_COMPRESSION,
                     'bloom_filter_type': 'ROW'
                 }
             }

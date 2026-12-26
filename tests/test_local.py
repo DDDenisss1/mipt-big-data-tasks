@@ -41,7 +41,7 @@ class MapReduceTest(unittest.TestCase):
 
 class OffsetTest(unittest.TestCase):
     def test_half_open(self):
-        f = module("04-realtime & kafka/task5/task5.py")
+        f = module("04-realtime-kafka/task5/task5.py")
         limits = {0: (10, 20)}
         self.assertTrue(f.in_range(0, 10, limits))
         self.assertTrue(f.in_range(0, 19, limits))
@@ -51,7 +51,7 @@ class OffsetTest(unittest.TestCase):
         self.assertTrue(f.ranges_complete({0: 20}, limits))
 
     def test_count_retained_records(self):
-        f = module("04-realtime & kafka/task2/task2.py")
+        f = module("04-realtime-kafka/task2/task2.py")
 
         class Consumer:
             def beginning_offsets(self, p): return {x: 10 for x in p}

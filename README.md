@@ -10,7 +10,7 @@
 | [01 — MapReduce](01-mapreduce/) | Двухэтапная агрегация текстов и игровых логов, Top-N | Python, Hadoop Streaming, HDFS, YARN |
 | [02 — Hive](02-hive/) | JSON SerDe, сравнение форматов хранения, аналитические запросы | Hive SQL, TEXTFILE, ORC, Parquet |
 | [03 — Spark](03-spark/) | Распределённый BFS (RDD и DF), коллокации по NPMI | PySpark, Spark SQL |
-| [04 — Streaming & Kafka](04-realtime%20%26%20kafka/) | Сегментация, HyperLogLog, producer/consumer, offsets | Spark Streaming, Kafka, HDFS |
+| [04 — Streaming & Kafka](04-realtime-kafka/) | Сегментация, HyperLogLog, producer/consumer, offsets | Spark Streaming, Kafka, HDFS |
 | [05 — NoSQL](05-NoSQL/) | Предагрегация и аналитическое чтение временных диапазонов | Spark, HBase, HappyBase |
 
 ## Воспроизводимость
@@ -22,6 +22,8 @@
 - Исторические замеры выполнения сохранены как результаты учебного эксперимента, а не обещание производительности на другой инфраструктуре.
 
 В публичной версии примеры данных заменены на синтетические. Полные датасеты курса и логи кластера не распространяются. Ветки с решениями сохраняют историю; изменения текущих файлов не очищают старые коммиты.
+
+Подробные команды и ожидаемые результаты: [проверки проекта](tests/README.md).
 
 ## Об использовании
 

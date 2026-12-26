@@ -6,6 +6,7 @@ import os
 from collections import defaultdict
 
 HBASE_HOST = os.environ.get('HBASE_HOST', 'localhost')
+HBASE_PORT = int(os.environ.get('HBASE_PORT', '9090'))
 HBASE_TABLE = os.environ.get('HBASE_TABLE', 'pubg_kills_by_second')
 
 def extract_match_and_bucket(row_key):
@@ -90,6 +91,7 @@ def main():
 
     connection = happybase.Connection(
         HBASE_HOST,
+        port=HBASE_PORT,
         timeout=30000
     )
 
