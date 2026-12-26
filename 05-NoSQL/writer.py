@@ -4,53 +4,37 @@
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, floor
 import happybase
+import os
 
-HBASE_HOST = 'mipt-node01.atp-fivt.org'
-HBASE_TABLE = 'pubg_kills_bessmertnyjde'
+HBASE_HOST = os.environ.get('HBASE_HOST', 'localhost')
+HBASE_PORT = int(os.environ.get('HBASE_PORT', '9090'))
+HBASE_TABLE = os.environ.get('HBASE_TABLE', 'pubg_kills_by_second')
 
-INPUT_PATH = '/data/hobod/pubg'
+INPUT_PATH = os.environ.get('PUBG_INPUT', '/data/hobod/pubg')
 
 BATCH_SIZE = 5000
+# Compression codecs such as SNAPPY require native support on the HBase server.
+HBASE_COMPRESSION = os.environ.get('HBASE_COMPRESSION', 'NONE').upper()
 
 def write_partition(rows):
     import happybase
 
-    connection = happybase.Connection(HBASE_HOST, timeout=30000)
+    connection = happybase.Connection(HBASE_HOST, port=HBASE_PORT, timeout=30000)
     table = connection.table(HBASE_TABLE)
-    batch = table.batch(batch_size=BATCH_SIZE)
-    cnt = 0
-
-    for row in rows:
-        try:
-            match_id = str(row['match_id'])
-            weapon = str(row['killed_by'])
-
-            if weapon is None or weapon == "None":
-                continue
-
-            time_bucket = int(row['time_bucket'])
-            kills = int(row['kills'])
-
-            row_key = "{}_{}".format(match_id, time_bucket).encode('utf-8')
-            column = "weapons:{}".format(weapon).encode('utf-8')
-            value = str(kills).encode('utf-8')
-
-            batch.put(row_key, {column: value})
-            cnt += 1
-
-            if cnt % BATCH_SIZE == 0:
-                batch.send()
-                batch = table.batch(batch_size=BATCH_SIZE)
-
-        except Exception:
-            pass
-
-    batch.send()
-    connection.close()
+    try:
+        # Each cell stores an absolute aggregate, so retries do not increment it.
+        # Include the second in the qualifier to allow exact boundary filtering.
+        with table.batch(batch_size=BATCH_SIZE) as batch:
+            for row in rows:
+                row_key = "{}_{}".format(row["match_id"], row["time_bucket"]).encode("utf-8")
+                column = "weapons:{}:{}".format(row["time"], row["killed_by"]).encode("utf-8")
+                batch.put(row_key, {column: str(row["kills"]).encode("utf-8")})
+    finally:
+        connection.close()
 
 def main():
     spark = SparkSession.builder \
-        .appName("PUBG_Writer_bessmertnyjde") \
+        .appName("PUBG_Writer") \
         .getOrCreate()
 
     spark.sparkContext.setLogLevel("WARN")
@@ -63,13 +47,13 @@ def main():
     prepared = df.select(
         col("match_id"),
         col("killed_by"),
-        col("time").cast("int")
+        floor(col("time").cast("double")).cast("long").alias("time")
     ).filter(
         col("match_id").isNotNull()
     ).filter(
         col("killed_by").isNotNull()
     ).filter(
-        col("time").isNotNull()
+        col("time").isNotNull() & (col("time") >= 0)
     )
 
     prepared = prepared.withColumn(
@@ -80,20 +64,20 @@ def main():
     aggregated = prepared.groupBy(
         "match_id",
         "time_bucket",
+        "time",
         "killed_by"
     ).count().withColumnRenamed("count", "kills")
 
     aggregated = aggregated.repartition(32)
 
-    connection = happybase.Connection(HBASE_HOST, timeout=30000)
-    connection.open()
+    connection = happybase.Connection(HBASE_HOST, port=HBASE_PORT, timeout=30000)
 
     if HBASE_TABLE.encode('utf-8') not in connection.tables():
         connection.create_table(
             HBASE_TABLE,
             {
                 'weapons': {
-                    'compression': 'SNAPPY',
+                    'compression': HBASE_COMPRESSION,
                     'bloom_filter_type': 'ROW'
                 }
             }

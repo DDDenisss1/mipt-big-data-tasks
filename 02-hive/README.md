@@ -1,3 +1,33 @@
+# Hive: аналитика транзакций
+
+| Задача | Описание |
+|---|---|
+| [1](task1/) | Чтение JSON в Hive |
+| [2](task2/) | TEXTFILE / ORC / Parquet |
+| [3](task3/) | Максимальная сумма чеков за день месяца |
+| [4](task4/) | Сравнение средней суммы до и после 13:00 |
+| [5](task5/) | Проверка порядка открытий, закрытий и чеков |
+
+## Воспроизведение
+
+Требуются Hive/Hadoop и совместимый OpenX JSON SerDe JAR. Для Hive 2.3.9 подходит сборка `io.starburst.openx.data:json-serde:1.3.9-e.10` с классификатором `jar-with-dependencies`; старые JAR для Hive 1.x несовместимы. Из этого каталога загрузите синтетический JSON Lines `data_hive_fns2` в отдельный HDFS-каталог:
+
+```bash
+export HIVE_DB=big_data_demo
+export HIVE_INPUT=/user/$USER/big_data_demo/input
+export HIVE_OUTPUT=/user/$USER/big_data_demo/output
+export HIVE_JSON_SERDE_JAR=/path/to/json-serde.jar
+hdfs dfs -mkdir -p "$HIVE_INPUT"
+hdfs dfs -put data_hive_fns2 "$HIVE_INPUT/"
+bash task1/run.sh
+bash task2/run.sh
+bash task3/run.sh
+bash task4/run.sh
+bash task5/run.sh
+```
+
+Замените путь к JAR. SQL создаёт и перезаписывает демонстрационные таблицы, поэтому не используйте существующую рабочую базу или каталог. Task3 предполагает анализ данных одного месяца. Unix-время интерпретируется в часовом поясе Hive. Замеры ниже исторические, получены на исходном учебном датасете, не на синтетическом примере.
+
 ## 🎓 Чему я научился
 
 Выполнение этих задач дало мне глубокое практическое понимание работы с большими данными в экосистеме Hadoop через Apache Hive. Вот ключевые навыки, которые я приобрёл:
@@ -42,7 +72,7 @@
 - Освоил подключение внешних JAR: `ADD JAR /opt/cloudera/parcels/CDH/lib/hive/lib/json-serde-1.3.8-jar-with-dependencies.jar`
 - Научился настраивать рекурсивное чтение директорий: `SET mapred.input.dir.recursive=true` и `SET hive.mapred.supports.subdirectories=true`
 - Понял важность `SET hive.cli.print.header=false` для корректной работы автотестов
-- Освоил работу с базами данных: `USE bessmertnyjde` (база создаётся автоматически, имя = логин в gitlab)
+- Освоил работу с базами данных: `USE ${hiveconf:demo_db}` (имя отдельной базы задаётся через HIVE_DB)
 
 ###  Обработка edge cases
 
